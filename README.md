@@ -8,10 +8,14 @@ A frame-level voice activity detection (VAD) benchmark on [AVA-Speech](https://r
 Besides the usual frame scores, it measures what a voice agent feels at speech boundaries: how late speech
 is detected, how much of each word's first 200 ms is clipped, and how often the detector fires on nothing.
 
+![A 190 ms start delay turns "hey" into "ey"](docs/img/clipped-onset.png)
+
 ## Results
 
 All 160 clips, 10 ms frames. `mfcc_stream` and `gru` are trained here and scored with 5-fold
 cross-validation grouped by movie, so no clip is scored by a model that trained on it.
+
+![ROC-AUC on all 160 movies: gru 0.932, Silero 0.921, mfcc_stream 0.912](docs/img/leaderboard.png)
 
 | model | params | latency ms | ROC-AUC | F1@0.5 | start delay ms (median) | first 200 ms clipped | false triggers / min |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -31,6 +35,10 @@ Full tables, including per-condition scores: [`results/results.md`](results/resu
 later and clips more word starts. It also trained on movie audio, which Silero never saw. HMM smoothing
 cuts false triggers sharply and makes clipping worse. Whatever the detector, a voice agent should keep
 ~300 ms of audio before each detected start. More in [`docs/findings.md`](docs/findings.md).
+
+![Start delay, clipped onsets and false triggers at a 5% false-alarm rate](docs/img/boundaries.png)
+
+![HMM smoothing trades false triggers for clipped onsets](docs/img/smoothing.png)
 
 ## Setup
 
@@ -118,6 +126,27 @@ Set `VADBENCH_ROOT` to run from another directory.
 | `constellation` | Do Shazam-style spectral-peak maps detect speech, alone or on top of MFCCs? (per-second probe) |
 | `lookahead` | A causal 10 ms classifier: what does 0, 50 or 200 ms of look-ahead buy? |
 | `peak_tracking` | Tracking the strongest peak every 1 ms: how precise is it, and does it help? |
+
+Each study writes a report to `results/analysis/` and its figures to `results/figures/`. A few of them (the classifier studies use 20 movies, cross-validated by movie):
+
+**Look-ahead is the cleanest lever on clipped onsets.** Waiting 200 ms for future audio lifts ROC-AUC from 0.869 to 0.913
+and cuts the share of clipped word starts from about 91% to 51%, at the cost of 200 ms of latency.
+
+![ROC-AUC and clipped onsets vs look-ahead](results/figures/lookahead/tradeoff.png)
+
+**Spectral-peak maps see speech, but MFCCs already know it.** Clean speech, speech over music and speech over noise all
+leave dense peak maps; silence leaves a sparse one. In a per-second probe, peaks alone reach 0.820 ROC-AUC, but adding
+them to MFCCs only moves 0.918 to 0.920.
+
+![Constellation maps for each label](results/figures/constellation/maps.png)
+
+**Tracking the strongest peak every 1 ms works alone (0.834) but barely helps MFCCs (0.863 → 0.867).**
+
+![Peak tracking vs MFCC classifiers](results/figures/peak_tracking/classifiers.png)
+
+**Speech is spread evenly through the clips.** At any minute, about half the movies have speech, in a steady mix of conditions.
+
+![Share of movies with speech at each minute of the clip](results/figures/dataset/timeline.png)
 
 ## Protocol
 
