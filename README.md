@@ -59,7 +59,7 @@ vadbench run --models silero --limit 10
 vadbench train gru                    # or mfcc_stream; writes held-out outputs to the cache
 vadbench sweep silero gru             # HMM smoothing sensitivity → results/smoothing_sweep.md
 vadbench analyze all                  # feature studies → results/analysis/*.md, results/figures/
-pytest                                # streaming parity, causality, metrics, smoothing
+pytest                                # streaming parity, causality, metrics, smoothing, saved models load
 ```
 
 Model outputs are cached in `results/probs/<model>/`; delete that folder to re-score a model.

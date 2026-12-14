@@ -13,7 +13,7 @@ dependencies = [
     "numpy",
     "scipy",
     "pandas",
-    "scikit-learn",
+    "scikit-learn>=1.8,<1.9",   # results/models/mfcc_stream.joblib was saved with 1.8
     "soundfile",
     "matplotlib",
     "joblib",
