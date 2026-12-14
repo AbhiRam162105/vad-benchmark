@@ -62,6 +62,15 @@ def download(root: Path, limit: int | None = None, workers: int = 8):
 
 
 MIRROR_DIR = "human-ava-speech"   # Hugging Face mirror: nccratliri/vad-human-ava-speech
+MIRROR_REPO = "nccratliri/vad-human-ava-speech"
+
+
+def fetch_mirror(root: Path):
+    """Download all 160 clips as 16 kHz wavs (4.6 GB) plus the official labels. Resumes if interrupted."""
+    from huggingface_hub import snapshot_download
+
+    fetch_annotations(root)
+    snapshot_download(MIRROR_REPO, local_dir=root / MIRROR_DIR, repo_type="dataset")
 
 
 def find_audio(root: Path) -> dict[str, Path]:

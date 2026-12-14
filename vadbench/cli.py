@@ -1,5 +1,6 @@
 """vadbench: AVA-Speech VAD benchmark.
 
+  vadbench fetch                              download all 160 clips from the Hugging Face mirror (4.6 GB)
   vadbench download [--limit N]               fetch labels + 15-min audio clips from the AVA bucket (slow fallback)
   vadbench run [--models a,b] [--limit N]     score models, write results/results.md and results.json
   vadbench train {mfcc_stream,gru}            cross-validated training; held-out outputs go to the cache
@@ -17,6 +18,7 @@ from .models import DERIVED, MODELS
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="vadbench", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("fetch", help="download the audio from the Hugging Face mirror")
     d = sub.add_parser("download", help="extract audio from the AVA S3 bucket with ffmpeg")
     d.add_argument("--limit", type=int)
     d.add_argument("--workers", type=int, default=8)
@@ -32,7 +34,10 @@ def main(argv=None):
     a.add_argument("study", choices=[*STUDIES, "all"])
     args = ap.parse_args(argv)
 
-    if args.cmd == "download":
+    if args.cmd == "fetch":
+        from .data import fetch_mirror
+        fetch_mirror(paths.DATA)
+    elif args.cmd == "download":
         from .data import download
         download(paths.DATA, args.limit, args.workers)
     elif args.cmd == "run":

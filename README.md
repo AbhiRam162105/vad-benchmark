@@ -1,5 +1,7 @@
 # vadbench: AVA-Speech VAD benchmark
 
+[![tests](https://github.com/AbhiRam162105/vad-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/AbhiRam162105/vad-benchmark/actions/workflows/tests.yml)
+
 A frame-level voice activity detection (VAD) benchmark on [AVA-Speech](https://research.google.com/ava/download.html#ava_speech_download):
 160 movie clips × 15 min (≈40 h), densely labelled `NO_SPEECH` / `CLEAN_SPEECH` / `SPEECH_WITH_MUSIC` / `SPEECH_WITH_NOISE`.
 
@@ -32,24 +34,66 @@ cuts false triggers sharply and makes clipping worse. Whatever the detector, a v
 
 ## Setup
 
+You need git, Python 3.10–3.12 and about 6 GB of free disk (4.6 GB of audio). Every platform uses
+[uv](https://docs.astral.sh/uv/) for the environment; plain `python -m venv` + `pip` works too.
+
+### macOS
+
 ```bash
+brew install uv                    # or: curl -LsSf https://astral.sh/uv/install.sh | sh
+git clone https://github.com/AbhiRam162105/vad-benchmark.git
+cd vad-benchmark
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e ".[dev,data]"
+source .venv/bin/activate
+uv pip install -e ".[dev,data]"
+pytest                             # 13 tests, ~30 s, no data needed
 ```
-Requires `ffmpeg` on PATH only for the fallback download.
 
-## Get the audio
-
-The Hugging Face mirror has all 160 clips as ready-cut 16 kHz wavs (4.6 GB, ~10 min):
+### Linux
 
 ```bash
-.venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('nccratliri/vad-human-ava-speech', local_dir='data/human-ava-speech', repo_type='dataset')"
+curl -LsSf https://astral.sh/uv/install.sh | sh
+git clone https://github.com/AbhiRam162105/vad-benchmark.git
+cd vad-benchmark
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+# CPU-only PyTorch: skips the ~2 GB CUDA build. Drop this line if you want GPU support.
+uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+uv pip install -e ".[dev,data]"
+pytest
 ```
 
-Two mirror clips (`xO4ABy2iOQA`, `y7ncweROe9U`) are only 5 min long; the benchmark ignores their missing frames.
-The mirror's labels are the official CSV binarised, so the official CSV (fetched automatically to `data/labels.csv`)
-stays the ground truth. Fallback: `vadbench download` extracts seconds 900–1800 of each movie from the AVA S3 bucket
-with ffmpeg into `data/audio/` (much slower).
+### Windows (PowerShell)
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+git clone https://github.com/AbhiRam162105/vad-benchmark.git
+cd vad-benchmark
+uv venv --python 3.12 .venv
+.venv\Scripts\activate
+uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+uv pip install -e ".[dev,data]"
+pytest
+```
+
+If activation is blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+
+The rest of this README assumes the environment is active (`vadbench` on your PATH); commands are the same on every platform.
+
+### Get the audio
+
+```bash
+vadbench fetch                     # all 160 clips from the Hugging Face mirror, 16 kHz wav, 4.6 GB, resumable
+```
+
+This uses the [`nccratliri/vad-human-ava-speech`](https://huggingface.co/datasets/nccratliri/vad-human-ava-speech) mirror
+and also fetches the official labels to `data/labels.csv`. Two mirror clips (`xO4ABy2iOQA`, `y7ncweROe9U`) are only
+5 min long; the benchmark ignores their missing frames. The mirror's labels are the official CSV binarised, so the
+official CSV stays the ground truth (the `dataset` study checks they agree on every frame).
+
+Fallback: `vadbench download` extracts seconds 900–1800 of each movie from the AVA S3 bucket into `data/audio/`.
+It is much slower and needs ffmpeg on your PATH:
+`brew install ffmpeg` (macOS), `sudo apt install ffmpeg` (Debian/Ubuntu), `winget install Gyan.FFmpeg` (Windows).
 
 ## Usage
 
@@ -59,7 +103,7 @@ vadbench run --models silero --limit 10
 vadbench train gru                    # or mfcc_stream; writes held-out outputs to the cache
 vadbench sweep silero gru             # HMM smoothing sensitivity → results/smoothing_sweep.md
 vadbench analyze all                  # feature studies → results/analysis/*.md, results/figures/
-pytest                                # streaming parity, causality, metrics, smoothing, saved models load
+pytest                                # streaming parity, causality, metrics, smoothing, saved models
 ```
 
 Model outputs are cached in `results/probs/<model>/`; delete that folder to re-score a model.
