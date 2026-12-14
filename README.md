@@ -34,7 +34,7 @@ cuts false triggers sharply and makes clipping worse. Whatever the detector, a v
 
 ## Setup
 
-You need git, Python 3.10–3.12 and about 6 GB of free disk (4.6 GB of audio). Every platform uses
+You need git, Python 3.11 or 3.12 and about 6 GB of free disk (4.6 GB of audio). Every platform uses
 [uv](https://docs.astral.sh/uv/) for the environment; plain `python -m venv` + `pip` works too.
 
 ### macOS
