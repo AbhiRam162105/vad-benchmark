@@ -1,0 +1,43 @@
+inputs ready: 160 movies
+  step 250: loss 0.401  val AUC 0.912
+  step 500: loss 0.353  val AUC 0.926
+  step 750: loss 0.325  val AUC 0.932
+  step 1000: loss 0.318  val AUC 0.936
+  step 1250: loss 0.321  val AUC 0.937
+  step 1500: loss 0.331  val AUC 0.937
+fold 1/5: best val AUC 0.937, wrote 32 held-out movies
+  step 250: loss 0.320  val AUC 0.922
+  step 500: loss 0.362  val AUC 0.929
+  step 750: loss 0.358  val AUC 0.932
+  step 1000: loss 0.378  val AUC 0.938
+  step 1250: loss 0.357  val AUC 0.939
+  step 1500: loss 0.327  val AUC 0.940
+fold 2/5: best val AUC 0.940, wrote 32 held-out movies
+  step 250: loss 0.362  val AUC 0.929
+  step 500: loss 0.424  val AUC 0.937
+  step 750: loss 0.363  val AUC 0.938
+  step 1000: loss 0.350  val AUC 0.939
+  step 1250: loss 0.314  val AUC 0.940
+  step 1500: loss 0.295  val AUC 0.940
+fold 3/5: best val AUC 0.940, wrote 32 held-out movies
+  step 250: loss 0.336  val AUC 0.890
+  step 500: loss 0.426  val AUC 0.904
+  step 750: loss 0.303  val AUC 0.910
+  step 1000: loss 0.314  val AUC 0.915
+  step 1250: loss 0.288  val AUC 0.917
+  step 1500: loss 0.279  val AUC 0.917
+fold 4/5: best val AUC 0.917, wrote 32 held-out movies
+  step 250: loss 0.358  val AUC 0.882
+  step 500: loss 0.427  val AUC 0.905
+  step 750: loss 0.324  val AUC 0.914
+  step 1000: loss 0.339  val AUC 0.924
+  step 1250: loss 0.368  val AUC 0.924
+  step 1500: loss 0.278  val AUC 0.924
+fold 5/5: best val AUC 0.924, wrote 32 held-out movies
+  step 250: loss 0.342  val AUC 0.905
+  step 500: loss 0.338  val AUC 0.916
+  step 750: loss 0.333  val AUC 0.921
+  step 1000: loss 0.382  val AUC 0.925
+  step 1250: loss 0.371  val AUC 0.926
+  step 1500: loss 0.343  val AUC 0.926
+final model saved (val AUC 0.926)

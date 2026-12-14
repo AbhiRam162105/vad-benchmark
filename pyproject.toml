@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vadbench"
+version = "0.1.0"
+description = "Frame-level voice activity detection benchmark on AVA-Speech, with boundary metrics for voice agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "scikit-learn",
+    "soundfile",
+    "matplotlib",
+    "joblib",
+    "torch",
+    "silero-vad",
+    "webrtcvad-wheels",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+data = ["huggingface_hub"]
+
+[project.scripts]
+vadbench = "vadbench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vadbench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

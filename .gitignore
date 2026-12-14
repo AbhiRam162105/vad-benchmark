@@ -1,0 +1,14 @@
+# audio and labels (download them, see README)
+data/
+# cached model outputs (~500 MB); regenerate with `vadbench run` / `vadbench train`
+results/probs/
+# local only
+.venv/
+_archive/
+x-thread/
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
